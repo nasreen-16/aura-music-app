@@ -1,16 +1,100 @@
-# React + Vite
+# AURA — An Immersive Music Experience
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+AURA is a modern, responsive music discovery website designed to create an immersive and visually engaging listening experience.
 
-Currently, two official plugins are available:
+> **Feel the music. See the vibe.**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ Features
 
-## React Compiler
+* 🎵 Modern music discovery interface
+* 🔍 Search songs, artists, and genres
+* 🎧 Recently Played section
+* 💜 Personalized "Made For You" section
+* 🌙 Mood-based music discovery
+* 📚 Personal music library
+* ▶️ Interactive music cards and play buttons
+* 📱 Fully responsive design
+* 🎨 Premium dark-themed UI
+* ✨ Smooth hover and transition effects
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 🛠️ Tech Stack
 
-## Expanding the ESLint configuration
+* React.js
+* JavaScript
+* Tailwind CSS
+* Vite
+* Lucide React
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 📂 Project Structure
+
+```text
+aura-music-app/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── components/
+│   ├── data/
+│   ├── pages/
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+### 2. Navigate to the project
+
+```bash
+cd aura-music-app
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Then open the local URL shown in the terminal.
+
+## 🎯 Purpose
+
+AURA was created as a frontend development portfolio project to demonstrate:
+
+* React component development
+* Responsive UI design
+* State management
+* Search functionality
+* Modern CSS styling
+* User interaction and UI animations
+* Clean project organization
+
+## 📌 Future Improvements
+
+* Real music playback
+* User authentication
+* Backend integration
+* Personalized recommendations
+* Playlist creation and management
+* Music API integration
+
+## 👩‍💻 Author
+
+**Nasreen Shaik**
+
+Built as a frontend development portfolio project.
+
