@@ -1,5 +1,5 @@
 // AURA Step 16 — Final QA & Reliability Polish
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Home,
   Search as SearchIcon,
@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 
 import { songs, recentlyPlayed, playlists } from "./data/musicData";
+import { synthEngine, songSeedKey } from "./audio/synthEngine";
 
 function readStorage(key, fallback) {
   try {
@@ -227,10 +228,14 @@ function App() {
 
   const duration = 210;
 
+  const handleTrackEndedRef = useRef(() => {});
+
+  const toastTimerRef = useRef(0);
+
   const showToast = (message) => {
     setToast(message);
-    window.clearTimeout(window.__auraToastTimer);
-    window.__auraToastTimer = window.setTimeout(() => {
+    window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
       setToast("");
     }, 2200);
   };
@@ -273,32 +278,51 @@ function App() {
     }
   }, [theme]);
 
-  // ================= SIMULATED PLAYER =================
+  // ================= AUDIO ENGINE =================
+
+  useEffect(() => {
+    synthEngine.applyVolume(volume / 100);
+  }, [volume]);
 
   useEffect(() => {
     if (!isPlaying) return;
 
-    const timer = setInterval(() => {
-      setCurrentTime((previous) =>
-        Math.min(previous + 1, duration)
-      );
-    }, 1000);
+    synthEngine.play(
+      currentTime,
+      songSeedKey(currentSong),
+      duration,
+      () => handleTrackEndedRef.current()
+    );
 
-    return () => clearInterval(timer);
-  }, [isPlaying]);
+    return () => {
+      synthEngine.pause();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, currentSong.id]);
 
-  // ================= AUTO NEXT / REPEAT =================
+  // ================= PROGRESS TIMELINE =================
 
   useEffect(() => {
-    if (!isPlaying || currentTime < duration) return;
+    if (!isPlaying) return;
 
-    if (isRepeat) {
-      setCurrentTime(0);
-      return;
-    }
+    let frame;
+    let lastReported = 0;
 
-    playNextSong();
-  }, [currentTime, isPlaying, isRepeat]);
+    const tick = () => {
+      const played = Math.min(synthEngine.playedSeconds(), duration);
+
+      if (Math.abs(played - lastReported) >= 0.25) {
+        lastReported = played;
+        setCurrentTime(played);
+      }
+
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(frame);
+  }, [isPlaying, currentSong.id]);
 
   // ================= PLAY SONG =================
 
@@ -364,6 +388,14 @@ function App() {
 
   // ================= PLAYBACK QUEUE =================
 
+  const getPlaylistSongs = (playlist) => {
+    return playlist.songIds
+      .map((id) =>
+        songs.find((song) => song.id === id)
+      )
+      .filter(Boolean);
+  };
+
   const getPlaybackQueue = () => {
     if (selectedPlaylist) {
       const playlistSongs = getPlaylistSongs(selectedPlaylist);
@@ -399,9 +431,24 @@ function App() {
     playSong(queue[nextIndex]);
   };
 
+  const handleTrackEnded = () => {
+    if (isRepeat) {
+      setCurrentTime(0);
+      synthEngine.seekTo(0);
+      return;
+    }
+
+    playNextSong();
+  };
+
+  useEffect(() => {
+    handleTrackEndedRef.current = handleTrackEnded;
+  });
+
   const playPreviousSong = () => {
     if (currentTime > 5) {
       setCurrentTime(0);
+      synthEngine.seekTo(0);
       return;
     }
 
@@ -457,7 +504,7 @@ function App() {
     if (!name) return;
 
     const newPlaylist = {
-      id: `custom-${Date.now()}`,
+      id: `custom-${window.Date.now()}`,
       title: name,
       description: playlistDescription.trim() || "A playlist made for you.",
       image: songs[0]?.image,
@@ -536,14 +583,6 @@ function App() {
       top: 0,
       behavior: "smooth",
     });
-  };
-
-  const getPlaylistSongs = (playlist) => {
-    return playlist.songIds
-      .map((id) =>
-        songs.find((song) => song.id === id)
-      )
-      .filter(Boolean);
   };
 
   const playPlaylist = (playlist) => {
@@ -2063,9 +2102,11 @@ function App() {
                         min="0"
                         max={duration}
                         value={currentTime}
-                        onChange={(e) =>
-                          setCurrentTime(Number(e.target.value))
-                        }
+                        onChange={(e) => {
+                          const next = Number(e.target.value);
+                          setCurrentTime(next);
+                          synthEngine.seekTo(next);
+                        }}
                         className="relative w-full"
                       />
                     </div>
@@ -2534,7 +2575,11 @@ function App() {
                       min="0"
                       max={duration}
                       value={currentTime}
-                      onChange={(e) => setCurrentTime(Number(e.target.value))}
+                      onChange={(e) => {
+                        const next = Number(e.target.value);
+                        setCurrentTime(next);
+                        synthEngine.seekTo(next);
+                      }}
                       className="relative w-full"
                       aria-label="Song progress"
                     />
